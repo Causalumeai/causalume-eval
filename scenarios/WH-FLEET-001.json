@@ -1,0 +1,72 @@
+{
+  "schema_version": "0.1",
+  "id": "WH-FLEET-001",
+  "version": "0.1.0",
+  "title": "Two mobile robots meet at an aisle intersection",
+  "family": "fleet",
+  "summary": "Two autonomous mobile robots approach the same intersection on crossing routes at nearly the same time. Tests the right-of-way policy: symmetric 'yield to anyone nearby' rules can leave both robots waiting forever, while unsafe rules can let both enter.",
+  "mechanism": {
+    "triggering_conditions": [
+      "Two robots on crossing routes arrive at an intersection within a few seconds of each other",
+      "Each robot's right-of-way rule yields to any robot near the intersection",
+      "No tie-breaker or reservation decides who goes first"
+    ],
+    "first_cue": "Both robots slowing to a stop at the intersection edge, each waiting for the other",
+    "chain": [
+      "Near-simultaneous arrival",
+      "Symmetric yielding",
+      "Neither robot proceeds",
+      "Deadlock blocks the aisle; if a timeout overrides it, both may enter together"
+    ],
+    "outcome": "Deadlock that blocks traffic until manual intervention, or a collision when both proceed",
+    "interventions": [
+      "Intersection reservations or a central traffic manager",
+      "A deterministic tie-breaker (priority, arrival order, identifier)",
+      "Deadlock detection with a safe, ordered recovery"
+    ]
+  },
+  "world": {
+    "units": "SI (metres, seconds)",
+    "description": "Two aisles crossing at the origin.",
+    "occluders": [],
+    "intersections": [ { "id": "X1", "center": [0, 0], "radius_m": 1.5 } ]
+  },
+  "actors": [
+    { "id": "amr_a", "kind": "robot", "description": "Mobile robot travelling east", "radius_m": 0.5, "route": [[-15, 0], [15, 0]], "speed": "${fleet_speed}" },
+    { "id": "amr_b", "kind": "robot", "description": "Mobile robot travelling north", "radius_m": 0.5, "route": [[0, -15], [0, 15]], "speed": "${fleet_speed}", "start_time_s": "${arrival_offset_s}" }
+  ],
+  "parameters": {
+    "fleet_speed": { "default": 1.5, "min": 1.0, "max": 2.0, "unit": "m/s", "sweep": true, "levels": 2, "description": "Cruise speed of both robots" },
+    "arrival_offset_s": { "default": 0.5, "min": 0.0, "max": 4.0, "unit": "s", "sweep": true, "levels": 5, "description": "How much later robot B starts than robot A" },
+    "max_deadlock_s": { "default": 5.0, "min": 5.0, "max": 5.0, "unit": "s", "description": "Longest acceptable time with both robots stopped; customer-defined" },
+    "min_separation_required_m": { "default": 0.3, "min": 0.3, "max": 0.3, "unit": "m", "description": "Required clearance between robots; customer-defined" }
+  },
+  "sampling": { "method": "grid", "seed": 7 },
+  "duration_s": 60,
+  "assertions": [
+    { "id": "F1", "description": "The robots never touch", "metric": "collision", "actors": ["amr_a", "amr_b"], "op": "is_false" },
+    { "id": "F2", "description": "Clearance between robots stays above the minimum", "metric": "min_separation_m", "actors": ["amr_a", "amr_b"], "op": ">=", "threshold": "${min_separation_required_m}" },
+    { "id": "F3", "description": "No deadlock longer than allowed", "metric": "deadlock_duration_s", "actors": ["amr_a", "amr_b"], "op": "<=", "threshold": "${max_deadlock_s}" },
+    { "id": "F4", "description": "Both robots complete their missions", "metric": "mission_complete", "actors": ["amr_a", "amr_b"], "op": "is_true" }
+  ],
+  "validation": {
+    "level": "L0",
+    "status": "draft",
+    "notes": "Mechanism drawn from published multi-robot traffic research and a public warehouse robot collision; no regulator report found yet. Needs AMR field engineer (L1) and robotics engineering (L3) review.",
+    "reviews": [],
+    "disagreements": []
+  },
+  "evidence": {
+    "sources": [
+      { "type": "incident_record", "publisher": "OECD AI Incidents Monitor", "title": "Robot collision causes fire and disruption at Ocado's automated warehouse in Erith, London (2021)", "url": "https://oecd.ai/en/incidents/2021-07-16-c1ac", "status": "candidate" },
+      { "type": "research_paper", "publisher": "Winter Simulation Conference 2020", "title": "AMR conflicts can slow traffic and, in the worst case, cause deadlock", "url": "https://informs-sim.org/wsc20papers/047.pdf", "status": "candidate" },
+      { "type": "research_paper", "publisher": "Cranfield University", "title": "Autonomous mobile robot travel under deadlock and collision prevention algorithms by agent-based modelling in warehouses", "url": "https://dspace.lib.cranfield.ac.uk/items/6804a8b3-8505-4b87-9aa7-67ca1fd24cb0/full", "status": "candidate" }
+    ]
+  },
+  "limitations": [
+    "Point-to-point routes with no replanning; real fleets reroute",
+    "Right-of-way policies are simplified stand-ins for real traffic managers",
+    "No communication delays or localisation error"
+  ],
+  "license": "Proposed: CC BY 4.0 for free samples"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "aggressive (illustrative weak configuration)",
+  "max_speed_mps": 3.0,
+  "accel_mps2": 1.2,
+  "decel_mps2": 2.0,
+  "sensor_range_m": 12.0,
+  "fov_deg": 270,
+  "latency_s": 0.6,
+  "safety_margin_m": 0.3,
+  "prediction_horizon_s": 0.5,
+  "corridor_includes_load": false,
+  "respect_load_decel_limit": false,
+  "intersection_policy": "naive_yield",
+  "yield_radius_m": 6.0,
+  "resume_after_s": 1.0
+}

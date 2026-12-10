@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "causalume-eval"
+version = "0.1.0"
+description = "Executable, expert-grounded failure scenarios and an evaluator for warehouse autonomy"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+dependencies = []
+authors = [{ name = "Causalume AI, Inc." }]
+keywords = ["robotics", "safety", "evaluation", "warehouse", "AMR", "forklift", "simulation", "regression testing"]
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6"]
+
+[project.scripts]
+causalume = "causalume_eval.cli:main"
+
+[project.urls]
+Homepage = "https://causalumeai.com"
+Repository = "https://github.com/Causalumeai/causalume-eval"
+
+[tool.setuptools]
+packages = ["causalume_eval"]

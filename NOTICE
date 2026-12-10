@@ -1,0 +1,17 @@
+Causalume Eval
+Copyright 2026 Causalume AI, Inc.
+
+The software (everything outside the scenarios/ folder) is licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+The sample scenario files in scenarios/ are licensed under the Creative Commons
+Attribution 4.0 International licence (see scenarios/LICENSE-CC-BY-4.0.txt).
+Please credit "Causalume AI" and link to https://causalumeai.com when you reuse them.
+
+Scenario evidence links point to public reports by their original publishers
+(for example OSHA, NIOSH FACE programmes, the UK HSE and the OECD AI Incidents
+Monitor). Those reports remain the property of their publishers and are only
+referenced, not redistributed.
+
+Causalume Eval is a testing tool. It does not certify any product, vehicle or
+site as safe or compliant with any standard.

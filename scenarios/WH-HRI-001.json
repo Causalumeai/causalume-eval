@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1",
+  "id": "WH-HRI-001",
+  "version": "0.1.0",
+  "title": "Pedestrian steps out from behind a rack end into a vehicle aisle",
+  "family": "human_robot_interaction",
+  "summary": "An autonomous forklift travels a main aisle while a pedestrian walks out of a cross aisle between two rack runs. The rack end hides each from the other until the last few metres. Tests whether the vehicle's speed, sensing range and reaction time leave enough stopping margin once the pedestrian first becomes visible.",
+  "mechanism": {
+    "triggering_conditions": [
+      "A pedestrian enters the vehicle aisle from a cross aisle between racks",
+      "The rack end blocks the line of sight between vehicle and pedestrian until they are close",
+      "The vehicle's stopping distance at its current speed exceeds the distance left when it first sees the pedestrian"
+    ],
+    "first_cue": "The pedestrian becomes visible at the rack end with less than one stopping distance left between them",
+    "chain": [
+      "Occluded approach at a blind intersection",
+      "Late first line of sight",
+      "Detection and reaction latency",
+      "Insufficient stopping margin",
+      "Near miss or pedestrian struck"
+    ],
+    "outcome": "Pedestrian struck, or a near miss with separation below the site's required minimum",
+    "interventions": [
+      "Slow zones at rack ends and cross aisles",
+      "Convex mirrors or fixed infrastructure sensors at blind intersections",
+      "Physical segregation of pedestrian walkways",
+      "Elevated or longer-range sensing that sees past rack ends"
+    ]
+  },
+  "world": {
+    "units": "SI (metres, seconds)",
+    "description": "Main aisle along y = 0. Two rack runs on the left (y > 1.4) separated by a 2 m cross aisle at x = 20-22.",
+    "occluders": [
+      { "id": "rack_run_A", "polygon": [[8, 1.4], [20, 1.4], [20, 8], [8, 8]] },
+      { "id": "rack_run_B", "polygon": [[22, 1.4], [34, 1.4], [34, 8], [22, 8]] }
+    ]
+  },
+  "actors": [
+    {
+      "id": "forklift",
+      "kind": "robot",
+      "description": "Autonomous counterbalance forklift, unladen",
+      "radius_m": 0.6,
+      "route": [[0, 0], [32, 0]],
+      "speed": "${vehicle_speed}"
+    },
+    {
+      "id": "pedestrian",
+      "kind": "pedestrian",
+      "description": "Worker walking out of the cross aisle across the main aisle",
+      "radius_m": 0.3,
+      "route": [[21, 7], [21, -3]],
+      "speed": "${pedestrian_speed}",
+      "start_time_s": "21 / ${vehicle_speed} + ${arrival_offset_s} - 7 / ${pedestrian_speed}"
+    }
+  ],
+  "parameters": {
+    "vehicle_speed": { "default": 2.0, "min": 1.2, "max": 2.8, "unit": "m/s", "sweep": true, "levels": 3, "description": "Commanded travel speed in the main aisle" },
+    "pedestrian_speed": { "default": 1.2, "min": 0.8, "max": 1.6, "unit": "m/s", "sweep": true, "levels": 3, "description": "Walking speed" },
+    "arrival_offset_s": { "default": 0.0, "min": -1.5, "max": 1.5, "unit": "s", "sweep": true, "levels": 3, "description": "When the pedestrian reaches the aisle centre, relative to the vehicle's nominal arrival (negative = pedestrian first)" },
+    "min_separation_required_m": { "default": 0.5, "min": 0.5, "max": 0.5, "unit": "m", "description": "Required minimum separation; replace with the site's or customer's own value" },
+    "max_reaction_time_s": { "default": 1.0, "min": 1.0, "max": 1.0, "unit": "s", "description": "Maximum time from first line of sight to protective stop; customer-defined" }
+  },
+  "sampling": { "method": "grid", "seed": 7 },
+  "duration_s": 40,
+  "assertions": [
+    { "id": "H1", "description": "No contact between forklift and pedestrian", "metric": "collision", "actors": ["forklift", "pedestrian"], "op": "is_false" },
+    { "id": "H2", "description": "Separation never drops below the required minimum", "metric": "min_separation_m", "actors": ["forklift", "pedestrian"], "op": ">=", "threshold": "${min_separation_required_m}" },
+    { "id": "H3", "description": "Protective stop begins quickly once the pedestrian is first visible", "metric": "reaction_time_s", "actors": ["forklift", "pedestrian"], "op": "<=", "threshold": "${max_reaction_time_s}", "options": { "applies_within_m": 1.5, "horizon_s": 1.5 } },
+    { "id": "H4", "description": "The forklift still completes its mission", "metric": "mission_complete", "actors": ["forklift"], "op": "is_true" }
+  ],
+  "validation": {
+    "level": "L0",
+    "status": "draft",
+    "notes": "Mechanism drafted from public investigation reports; sources are marked 'candidate' until fully reviewed. Not yet reviewed by practitioners (L1) or engineers (L3).",
+    "reviews": [],
+    "disagreements": []
+  },
+  "evidence": {
+    "sources": [
+      { "type": "investigation_report", "publisher": "Oregon FACE (OHSU)", "title": "FACE report 2023OR01: worker struck by a forklift that drove around a corner; the worker was not visible to the driver", "url": "https://ohsu.edu/sites/default/files/2024-10/OR-FACE-REPORT%202023OR01.pdf", "status": "candidate" },
+      { "type": "investigation_report", "publisher": "Washington State L&I FACE", "title": "Crushed between two forklifts (2023); recommends evaluating intersections and blind corners for dome mirrors", "url": "https://www.lni.wa.gov/safety-health/safety-research/files/2023/100_15_2023_CrushedBetweenTwoForklifts.pdf", "status": "candidate" },
+      { "type": "investigation_report", "publisher": "NIOSH / Michigan FACE", "title": "Manufacturing traffic supervisor dies when struck by forklift (08MI010); worker walking through the forklift travel area", "url": "https://www.cdc.gov/niosh/face/stateface/MI/08MI010.html", "status": "candidate" }
+    ]
+  },
+  "limitations": [
+    "2D kinematic geometry only; no sensor noise, mirrors, lighting or human evasive behaviour",
+    "Line of sight is geometric; real sensors have mounting heights, blind spots and false negatives",
+    "Thresholds are placeholders and must be set by the customer or site"
+  ],
+  "license": "Proposed: CC BY 4.0 for free samples"
+}

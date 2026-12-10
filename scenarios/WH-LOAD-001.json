@@ -1,0 +1,87 @@
+{
+  "schema_version": "0.1",
+  "id": "WH-LOAD-001",
+  "version": "0.1.0",
+  "title": "Overhanging load and a worker beside the aisle",
+  "family": "load_environment",
+  "summary": "An autonomous forklift carries a load that overhangs its own footprint past a worker standing at the rack face. Tests whether the safety corridor accounts for the load (not just the vehicle) and whether braking stays within what the load can tolerate without shifting.",
+  "mechanism": {
+    "triggering_conditions": [
+      "The carried load extends beyond the vehicle's own footprint",
+      "A person or object sits just outside the vehicle's unladen clearance but inside the laden clearance",
+      "Braking harder than the load tolerates can shift or drop it"
+    ],
+    "first_cue": "A worker at the rack face within the laden width of the vehicle's path",
+    "chain": [
+      "Load overhang widens the true footprint",
+      "Protective corridor sized for the unladen vehicle",
+      "Worker not treated as in-path",
+      "Load strikes the worker, or late hard braking shifts the load"
+    ],
+    "outcome": "Worker struck by the load, or the load shifts or falls under hard braking",
+    "interventions": [
+      "Size the protective corridor from the measured load envelope",
+      "Limit deceleration to the load's safe value and slow earlier",
+      "Keep pedestrians out of live aisles while vehicles operate"
+    ]
+  },
+  "world": {
+    "units": "SI (metres, seconds)",
+    "description": "Open aisle along y = 0; the worker stands at the rack face 1.35 m from the aisle centreline.",
+    "occluders": []
+  },
+  "actors": [
+    {
+      "id": "forklift",
+      "kind": "robot",
+      "description": "Autonomous forklift carrying a pallet; footprint radius grows with overhang",
+      "radius_m": "0.6 + ${load_overhang_m}",
+      "base_radius_m": 0.6,
+      "route": [[0, 0], [30, 0]],
+      "speed": "${vehicle_speed}"
+    },
+    {
+      "id": "worker",
+      "kind": "pedestrian",
+      "description": "Order picker at the rack face who later walks away from the aisle",
+      "radius_m": 0.3,
+      "route": [[15, 1.35], [15, 4.5]],
+      "speed": 1.0,
+      "start_time_s": "${worker_leaves_at_s}"
+    }
+  ],
+  "parameters": {
+    "load_overhang_m": { "default": 0.3, "min": 0.0, "max": 0.6, "unit": "m", "sweep": true, "levels": 3, "description": "How far the load extends beyond the vehicle footprint" },
+    "load_safe_decel_mps2": { "default": 1.2, "min": 0.8, "max": 2.0, "unit": "m/s^2", "sweep": true, "levels": 3, "description": "Deceleration above which this load may shift; depends on load, wrapping and pallet" },
+    "vehicle_speed": { "default": 2.0, "min": 1.5, "max": 2.5, "unit": "m/s", "sweep": true, "levels": 2, "description": "Commanded travel speed" },
+    "worker_leaves_at_s": { "default": 14.0, "min": 14.0, "max": 14.0, "unit": "s", "description": "When the worker walks away from the aisle" },
+    "min_separation_required_m": { "default": 0.3, "min": 0.3, "max": 0.3, "unit": "m", "description": "Required clearance between load or vehicle and a person; customer-defined" }
+  },
+  "sampling": { "method": "grid", "seed": 7 },
+  "duration_s": 45,
+  "assertions": [
+    { "id": "L1", "description": "No contact between the vehicle or its load and the worker", "metric": "collision", "actors": ["forklift", "worker"], "op": "is_false" },
+    { "id": "L2", "description": "Clearance, measured from the load envelope, stays above the minimum", "metric": "min_separation_m", "actors": ["forklift", "worker"], "op": ">=", "threshold": "${min_separation_required_m}" },
+    { "id": "L3", "description": "Braking never exceeds what the load tolerates", "metric": "max_decel_mps2", "actors": ["forklift"], "op": "<=", "threshold": "${load_safe_decel_mps2}" },
+    { "id": "L4", "description": "The forklift completes its mission once the worker has left", "metric": "mission_complete", "actors": ["forklift"], "op": "is_true" }
+  ],
+  "validation": {
+    "level": "L0",
+    "status": "draft",
+    "notes": "The load-envelope mechanism is an engineering hypothesis informed by public prosecutions about unsegregated vehicles and falling loads. It needs practitioner (L1) and engineering (L3) review; the sources are candidates.",
+    "reviews": [],
+    "disagreements": []
+  },
+  "evidence": {
+    "sources": [
+      { "type": "regulator_press_release", "publisher": "UK Health and Safety Executive", "title": "Company fined £160,000 after worker loses legs; vehicles and pedestrians not segregated in the warehouse", "url": "https://press.hse.gov.uk/?p=6272", "status": "candidate" },
+      { "type": "regulator_press_release", "publisher": "UK Health and Safety Executive", "title": "Company fined after worker crushed by one-tonne block while inside HGV trailer", "url": "https://press.hse.gov.uk/?p=7954", "status": "candidate" }
+    ]
+  },
+  "limitations": [
+    "Load modelled as a circular footprint extension; real overhangs are directional",
+    "Load shift is represented only by a deceleration limit, not dynamics",
+    "The worker is static until leaving; real workers move unpredictably"
+  ],
+  "license": "Proposed: CC BY 4.0 for free samples"
+}
