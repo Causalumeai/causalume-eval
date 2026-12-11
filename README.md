@@ -2,6 +2,8 @@
 
 **Executable failure scenarios for warehouse autonomy, grounded in real incidents and validated by people who do the work.**
 
+🌐 [Website](https://causalumeai.com/eval) · 📝 [Request an evaluation pack](https://causalumeai.com/eval#request) · 🧑‍🔧 [Become a paid reviewer](https://causalumeai.com/eval/reviewers) · 🧭 [Our direction](https://causalumeai.com/direction)
+
 Most robot test suites check what a robot should do. Causalume scenarios check how real warehouse work goes wrong: a pedestrian stepping out from behind a rack end, a load wider than the vehicle, two robots yielding to each other forever. Each scenario says where the failure comes from, what the first warning cue is, and which machine-readable checks a safe system must pass.
 
 You run the scenario in **your own simulator**, export a trajectory log, and the evaluator scores it. Results come out as JSON, CSV and JUnit XML, so they drop into CI. A small built-in reference simulator lets you try everything on a laptop, with no GPU and no simulator installed.
