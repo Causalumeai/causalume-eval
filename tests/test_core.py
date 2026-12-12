@@ -96,8 +96,8 @@ class Findings(unittest.TestCase):
         r = self.run_once("WH-LOAD-001", {**REFERENCE, "respect_load_decel_limit": False}, load_safe_decel_mps2=0.8)
         self.assertEqual(status(r, "L3"), "fail")
 
-    def test_side_strike_from_cross_aisle(self):
-        """Even a cautious forward-looking robot is struck from the side when the pedestrian emerges as it passes."""
+    def test_cautious_robot_brakes_but_stops_too_close(self):
+        """A cautious robot sees the pedestrian and brakes, but stops too close to their walking line."""
         r = self.run_once("WH-HRI-001", REFERENCE, vehicle_speed=2.0, pedestrian_speed=1.6, arrival_offset_s=1.5)
         self.assertEqual(status(r, "H2"), "fail")
 

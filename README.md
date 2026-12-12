@@ -1,6 +1,6 @@
 # Causalume Eval
 
-**Executable failure scenarios for warehouse autonomy, grounded in real incidents and validated by people who do the work.**
+**Executable failure scenarios for warehouse autonomy, drawn from public incident records and research, and built to be checked by people who do the work.**
 
 🌐 [Website](https://causalumeai.com/eval) · 📝 [Request an evaluation pack](https://causalumeai.com/eval#request) · 🧑‍🔧 [Become a paid reviewer](https://causalumeai.com/eval/reviewers) · 🧭 [Our direction](https://causalumeai.com/direction)
 
@@ -24,7 +24,7 @@ Or, without installing: `python -m causalume_eval run scenarios/ ...`
 
 | Scenario | Failure mechanism | Cautious reference config | Weak illustrative config |
 |---|---|---|---|
-| **WH-HRI-001** Pedestrian steps out from behind a rack end | Late line of sight at a blind intersection leaves less than a stopping distance | 22/27 runs pass. **Fails when the pedestrian emerges just as the vehicle passes the cross aisle: a side strike its forward protective field can't see** | 19/27 pass; 6 collisions |
+| **WH-HRI-001** Pedestrian steps out from behind a rack end | Late line of sight at a blind intersection leaves less than a stopping distance | 22/27 runs pass. **In 5 runs the vehicle detects the pedestrian and brakes, but stops too close to their walking line; one makes contact** | 19/27 pass; 6 collisions |
 | **WH-LOAD-001** Overhanging load and a worker beside the aisle | Protective corridor sized for the unladen vehicle; braking beyond what the load tolerates | 18/18 pass | 2/18 pass: load strikes the worker and braking exceeds the load limit |
 | **WH-FLEET-001** Two robots meet at an intersection | Symmetric "yield to anyone nearby" rules deadlock | 10/10 pass (reservation policy) | 2/10 pass: 8 deadlocks, missions never complete |
 
